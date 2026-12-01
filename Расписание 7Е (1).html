@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d16">
+<title>Расписание 7Е</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d16;
+  --card:#111827;
+  --card2:#0f0f1e;
+  --accent:#7ecfff;
+  --purple:#a594f9;
+  --white:#f9fafb;
+  --muted:#6b7280;
+  --done:#374151;
+  --donetxt:#4b5563;
+  --room:#4b96be;
+  --bar-bg:#1f2937;
+  --row-hover:#1a2030;
+}
+html,body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  min-height:100vh;
+  padding:env(safe-area-inset-top,16px) 16px env(safe-area-inset-bottom,16px);
+}
+.wrap{max-width:420px;margin:0 auto;padding-top:12px}
+
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hdr-day{font-size:16px;font-weight:500}
+.hdr-clock{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* Day tabs */
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid #1f2937;background:#111827;color:var(--muted);white-space:nowrap;transition:.15s}
+.tab.active{background:#162032;border-color:rgba(126,207,255,.35);color:var(--accent);font-weight:500}
+.tab.today{color:var(--white)}
+
+/* Hero */
+.hero{border-radius:14px;padding:16px;margin-bottom:12px}
+.hero.cur-hero{background:linear-gradient(135deg,#111827,#0e1a2e)}
+.hero.nxt-hero{background:linear-gradient(135deg,#0f0f1e,#130e22)}
+.hero.free-hero{background:#111827;display:flex;align-items:center;justify-content:center;min-height:80px}
+.hero-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.hero-label.c{color:var(--accent)}
+.hero-label.n{color:var(--purple)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-name{font-size:20px;font-weight:600;margin-bottom:4px;line-height:1.2}
+.hero-name.c{color:#e0f4ff}
+.hero-name.n{color:#d4c9ff}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.hero-time{font-size:14px;font-weight:500}
+.hero-time.c{color:var(--accent)}
+.hero-time.n{color:var(--purple)}
+.hero-room{font-size:12px;padding:2px 8px;border-radius:6px}
+.hero-room.c{background:rgba(126,207,255,.12);color:var(--accent)}
+.hero-room.n{background:rgba(165,148,249,.12);color:var(--purple)}
+.progress-wrap{margin-top:12px}
+.progress-bg{height:4px;border-radius:2px;background:rgba(255,255,255,.08)}
+.progress-fill{height:100%;border-radius:2px;background:var(--accent);transition:width 1s linear}
+.progress-info{display:flex;justify-content:space-between;margin-top:4px}
+.progress-info span{font-size:11px;color:var(--accent);opacity:.7}
+.until{font-size:12px;margin-top:8px;opacity:.7}
+.until.c{color:var(--accent)}
+.until.n{color:var(--purple)}
+.free-txt{color:var(--muted);font-size:15px}
+
+/* List */
+.list-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;margin-bottom:4px;border:1px solid transparent;transition:.15s;cursor:default}
+.row:active{background:var(--row-hover)}
+.row.cur-row{background:#0e1a2e;border-color:rgba(126,207,255,.2)}
+.row.done-row{opacity:.4}
+.num{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none}
+.num.c{background:var(--accent);color:#0d0d16}
+.num.d{background:var(--done);color:var(--donetxt)}
+.num.u{background:#1f2937;color:var(--muted)}
+.row-info{flex:1;min-width:0}
+.row-name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-name.c{color:#e0f4ff;font-weight:500}
+.row-name.d{color:var(--donetxt)}
+.row-time{font-size:11px;color:var(--muted);margin-top:1px}
+.row-time.c{color:var(--accent)}
+.row-room{font-size:11px;color:var(--room);flex:none}
+.row-room.d{color:var(--donetxt)}
+.chip-now{display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(126,207,255,.15);color:var(--accent);margin-left:5px;vertical-align:middle;font-weight:600}
+.empty{text-align:center;padding:40px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const SCHEDULE = {
+  1:[
+    {n:0,name:"Физ-ра",room:"с/з 3",start:"13:10",end:"13:45"},
+    {n:1,name:"Англ. / Информатика",room:"38/35",start:"13:45",end:"14:20"},
+    {n:2,name:"История",room:"40",start:"14:30",end:"15:05"},
+    {n:3,name:"Изо",room:"37",start:"15:25",end:"16:00"},
+    {n:4,name:"Математика",room:"24",start:"16:20",end:"16:55"},
+    {n:5,name:"Математика",room:"24",start:"17:05",end:"17:40"},
+    {n:6,name:"Физика",room:"27",start:"17:45",end:"18:20"},
+  ],
+  2:[
+    {n:1,name:"Литература",room:"37",start:"13:10",end:"13:50"},
+    {n:2,name:"Физ-ра",room:"с/32",start:"13:55",end:"14:35"},
+    {n:3,name:"География",room:"42",start:"14:45",end:"15:25"},
+    {n:4,name:"Англ. яз.",room:"38/23",start:"15:45",end:"16:25"},
+    {n:5,name:"Русский яз.",room:"24",start:"16:45",end:"17:25"},
+    {n:6,name:"Математика",room:"24",start:"17:35",end:"18:15"},
+  ],
+  3:[
+    {n:1,name:"Физ-ра",room:"с/32",start:"13:10",end:"13:50"},
+    {n:2,name:"Математика",room:"24",start:"13:55",end:"14:35"},
+    {n:3,name:"География",room:"42",start:"14:45",end:"15:25"},
+    {n:4,name:"Естеств.-науч.",room:"24",start:"15:45",end:"16:25"},
+    {n:5,name:"Русский яз.",room:"39",start:"16:45",end:"17:25"},
+    {n:6,name:"Англ. / Информатика",room:"23/35",start:"17:35",end:"18:15"},
+    {n:7,name:"История",room:"40",start:"18:20",end:"19:00"},
+  ],
+  4:[
+    {n:2,name:"Русский яз.",room:"20",start:"13:55",end:"14:35"},
+    {n:3,name:"Труд (Технол.)",room:"26/32",start:"14:45",end:"15:25"},
+    {n:4,name:"Труд (Технол.)",room:"26/32",start:"15:45",end:"16:25"},
+    {n:5,name:"Математика",room:"24",start:"16:45",end:"17:25"},
+    {n:6,name:"Англ. яз.",room:"38/23",start:"17:35",end:"18:15"},
+    {n:7,name:"Литература",room:"24",start:"18:20",end:"19:00"},
+  ],
+  5:[
+    {n:2,name:"Биология",room:"25",start:"13:55",end:"14:35"},
+    {n:3,name:"Математика",room:"24",start:"14:45",end:"15:25"},
+    {n:4,name:"Физика",room:"27",start:"15:45",end:"16:25"},
+    {n:5,name:"Музыка",room:"37",start:"16:45",end:"17:25"},
+    {n:6,name:"Русский яз.",room:"19",start:"17:35",end:"18:15"},
+    {n:7,name:"История",room:"40",start:"18:20",end:"19:00"},
+  ],
+}
+const DAYS_FULL=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"]
+const DAYS_SHORT=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]
+
+function toMin(t){const[h,m]=t.split(":").map(Number);return h*60+m}
+function pad(n){return String(n).padStart(2,"0")}
+
+let selDay=null
+
+function render(){
+  const now=new Date()
+  const dow=now.getDay()
+  const curMin=now.getHours()*60+now.getMinutes()
+  if(selDay===null)selDay=dow
+
+  const lessons=(SCHEDULE[selDay]||[])
+  let curIdx=-1,nxtIdx=-1
+  if(selDay===dow){
+    for(let i=0;i<lessons.length;i++){
+      const s=toMin(lessons[i].start),e=toMin(lessons[i].end)
+      if(curMin>=s&&curMin<e){curIdx=i;break}
+      if(curMin<s&&nxtIdx===-1)nxtIdx=i
+    }
+    if(curIdx!==-1&&nxtIdx===-1&&curIdx+1<lessons.length)nxtIdx=curIdx+1
+    if(curIdx===-1&&nxtIdx===-1&&lessons.length&&curMin<toMin(lessons[0].start))nxtIdx=0
+  }
+
+  const timeStr=`${pad(now.getHours())}:${pad(now.getMinutes())}`
+  let h=""
+
+  // Header
+  h+=`<div class="hdr"><span class="hdr-day">${DAYS_FULL[selDay]}</span><span class="hdr-clock">${timeStr}</span></div>`
+
+  // Tabs (пн-пт)
+  h+=`<div class="tabs">`
+  for(let d=1;d<=5;d++){
+    const isToday=d===dow
+    const isActive=d===selDay
+    h+=`<div class="tab${isActive?" active":""}${isToday&&!isActive?" today":""}" onclick="sel(${d})">${DAYS_SHORT[d]}${isToday?" ✦":""}</div>`
+  }
+  h+=`</div>`
+
+  // Hero
+  if(!lessons.length){
+    h+=`<div class="hero free-hero"><span class="free-txt">Выходной 🎉</span></div>`
+  } else if(selDay!==dow){
+    const l=lessons[0]
+    h+=`<div class="hero nxt-hero">
+      <div class="hero-label n">Первый урок</div>
+      <div class="hero-name n">${l.name}</div>
+      <div class="hero-meta">
+        <span class="hero-time n">${l.start} – ${l.end}</span>
+        <span class="hero-room n">каб. ${l.room}</span>
+      </div>
+    </div>`
+  } else if(curIdx!==-1){
+    const l=lessons[curIdx]
+    const s=toMin(l.start),e=toMin(l.end)
+    const pct=Math.round((curMin-s)/(e-s)*100)
+    const left=e-curMin
+    h+=`<div class="hero cur-hero">
+      <div class="hero-label c"><span class="dot"></span>Сейчас</div>
+      <div class="hero-name c">${l.name}</div>
+      <div class="hero-meta">
+        <span class="hero-time c">${l.start} – ${l.end}</span>
+        <span class="hero-room c">каб. ${l.room}</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-info"><span>${pct}%</span><span>осталось ${left} мин</span></div>
+      </div>
+    </div>`
+  } else if(nxtIdx!==-1){
+    const l=lessons[nxtIdx]
+    const left=toMin(l.start)-curMin
+    h+=`<div class="hero nxt-hero">
+      <div class="hero-label n">Следующий урок</div>
+      <div class="hero-name n">${l.name}</div>
+      <div class="hero-meta">
+        <span class="hero-time n">${l.start} – ${l.end}</span>
+        <span class="hero-room n">каб. ${l.room}</span>
+      </div>
+      <div class="until n">через ${left} мин</div>
+    </div>`
+  } else {
+    h+=`<div class="hero free-hero"><span class="free-txt">Уроки закончились ✓</span></div>`
+  }
+
+  // List
+  h+=`<div class="list-label">Все уроки</div>`
+  if(!lessons.length){
+    h+=`<div class="empty">Нет уроков</div>`
+  } else {
+    lessons.forEach((l,i)=>{
+      const isCur=i===curIdx
+      const isDone=selDay===dow&&toMin(l.end)<curMin
+      const numCls=isCur?"c":isDone?"d":"u"
+      const nameCls=isCur?"c":isDone?"d":""
+      const roomCls=isDone?"d":""
+      h+=`<div class="row${isCur?" cur-row":""}${isDone?" done-row":""}">
+        <div class="num ${numCls}">${l.n}</div>
+        <div class="row-info">
+          <div class="row-name ${nameCls}">${l.name}${isCur?'<span class="chip-now">сейчас</span>':""}</div>
+          <div class="row-time ${isCur?"c":""}">${l.start} – ${l.end}</div>
+        </div>
+        <div class="row-room ${roomCls}">${l.room}</div>
+      </div>`
+    })
+  }
+
+  document.getElementById("app").innerHTML=h
+}
+
+window.sel=d=>{selDay=d;render()}
+render()
+setInterval(render,30000)
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  const swCode = `const CACHE = 'schedule-v1'
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll([self.location.href]))
+  )
+  self.skipWaiting()
+})
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ))
+  self.clients.claim()
+})
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match(e.request)))
+  )
+})`
+  const blob = new Blob([swCode], {type: 'application/javascript'})
+  const url = URL.createObjectURL(blob)
+  navigator.serviceWorker.register(url).catch(()=>{})
+}
+</script>
+
+</body>
+</html>
